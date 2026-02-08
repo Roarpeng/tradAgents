@@ -1,0 +1,128 @@
+# =============================================================================
+# LLM服务统一配置文件
+# 优先级: 配置文件 > 环境变量 > 默认值
+# =============================================================================
+
+# 默认Provider (当Agent/Tool未指定时使用)
+default_provider: coze
+
+# =============================================================================
+# Providers配置
+# =============================================================================
+providers:
+
+  # Coze SDK (保持现有方式兼容)
+  coze:
+    enabled: true
+    # 直接配置优先，其次环境变量
+    api_key: ""
+    api_key_env: COZE_WORKLOAD_IDENTITY_API_KEY
+    base_url: ""
+    base_url_env: COZE_INTEGRATION_MODEL_BASE_URL
+    default_model: doubao-seed-1-8-251228
+
+  # OpenAI API
+  openai:
+    enabled: true
+    api_key: ""  # 直接填写API密钥
+    api_key_env: OPENAI_API_KEY  # 环境变量备选
+    base_url: "https://api.openai.com/v1"
+    base_url_env: ""  # 可选
+    default_model: gpt-4o
+    organization: ""  # 可选
+
+  # Anthropic API
+  anthropic:
+    enabled: true
+    api_key: ""  # 直接填写API密钥
+    api_key_env: ANTHROPIC_API_KEY  # 环境变量备选
+    base_url: "https://api.anthropic.com/v1"
+    default_model: claude-sonnet-4-20250514
+
+  # Custom API (支持任意OpenAI兼容API)
+  custom:
+    enabled: false
+    name: "自定义LLM服务"
+    api_key: ""  # 直接填写API密钥
+    api_key_env: CUSTOM_API_KEY  # 环境变量备选
+    base_url: ""  # 你的API地址
+    base_url_env: ""  # 可选
+    default_model: ""  # 可选
+    headers: {}  # 可选: {"X-Custom-Header": "value"}
+
+# =============================================================================
+# Agent模型配置
+# =============================================================================
+agents:
+
+  # 主Agent
+  agent:
+    provider: coze
+    model: doubao-seed-1-8-251228
+    temperature: 0.7
+    timeout: 600
+    top_p: 0.9
+    max_completion_tokens: 10000
+    streaming: true
+
+  # 政策Agent
+  policy_agent:
+    provider: coze
+    model: doubao-seed-1-8-251228
+    temperature: 0.7
+    timeout: 600
+    streaming: true
+
+  # 经济Agent
+  economy_agent:
+    provider: openai
+    model: gpt-4o
+    temperature: 0.6
+    timeout: 600
+    streaming: true
+
+  # 缠论Agent
+  chunlun_agent:
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    temperature: 0.7
+    timeout: 600
+    streaming: true
+
+  # 信号聚合Agent
+  signal_aggregator:
+    provider: coze
+    model: doubao-seed-1-8-251228
+    temperature: 0.7
+    timeout: 600
+    streaming: true
+
+# =============================================================================
+# Tool模型配置 (用于Tool中的LLM调用)
+# =============================================================================
+tools:
+
+  # 政策分析Tool
+  policy_analysis:
+    provider: openai
+    model: gpt-4o
+    temperature: 0.5
+    timeout: 30
+    streaming: false
+
+  # 经济分析Tool
+  economic_analysis:
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    temperature: 0.6
+    timeout: 30
+    streaming: false
+
+# =============================================================================
+# 高级配置
+# =============================================================================
+advanced:
+  config_watch_interval: 5  # 配置热加载检测间隔(秒)
+  cache_llm_clients: true  # 是否缓存LLM客户端实例
+  max_retries: 3  # API调用最大重试次数
+  retry_delay: 1  # 重试延迟(秒)
